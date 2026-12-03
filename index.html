@@ -93,7 +93,6 @@
       white-space: nowrap;
     }
 
-    /* 상단 컴팩트 현황 바 */
     .mini-strip {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -226,7 +225,6 @@
       border-radius: 8px;
     }
 
-    /* 독립 주문 카드 */
     .order-card {
       border: 1.5px solid #cbd5e1;
       border-radius: 13px;
@@ -284,7 +282,6 @@
       font-size: 13px;
     }
 
-    /* 카드 내 건별 시나리오 표 - 모바일 잘림 방지 */
     .per-scenario {
       background: #f8fafc;
       border: 1px solid #e2e8f0;
@@ -361,21 +358,6 @@
       align-items: center;
     }
 
-    .check-row {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 12px;
-      margin-top: 6px;
-    }
-
-    .check-row input[type="checkbox"] {
-      width: 17px;
-      height: 17px;
-      margin: 0;
-      flex-shrink: 0;
-    }
-
     .empty-msg {
       text-align: center;
       color: var(--muted);
@@ -408,7 +390,6 @@
       <p>소매업체 주문별 독립 관리 · 건별 시나리오(-$50~+$50) · 자동저장</p>
     </header>
 
-    <!-- 1. 컴팩트 미결 현황 바 -->
     <section class="card">
       <div class="mini-strip">
         <div class="mini-box">
@@ -426,7 +407,6 @@
       </div>
     </section>
 
-    <!-- 2. 현재 시세 기준값 -->
     <section class="card">
       <div class="card-title">
         <span>현재 시세 기준값</span>
@@ -461,16 +441,8 @@
           <input type="text" id="refJongno" readonly />
         </div>
       </div>
-
-      <div class="check-row">
-        <input type="checkbox" id="includeVat" />
-        <label for="includeVat" style="color: var(--text); font-weight: 500;">
-          국제가(돈) 환산에 부가세(10%, ×1.1) 반영 기준 사용
-        </label>
-      </div>
     </section>
 
-    <!-- 3. 새 주문 입력 -->
     <section class="card">
       <div class="card-title">
         <span>새 주문 입력</span>
@@ -495,7 +467,7 @@
           </div>
           <div class="field">
             <label for="orderPrice">주문 단가 (원/돈)</label>
-            <input type="text" inputmode="numeric" id="orderPrice" placeholder="예: 607,000" required />
+            <input type="text" inputmode="numeric" id="orderPrice" placeholder="예: 610,000" required />
           </div>
           <div class="field">
             <label for="deadlineHours">매입 기한 (시간)</label>
@@ -507,7 +479,6 @@
       </form>
     </section>
 
-    <!-- 4. 업체별·건별 독립 미결 주문 카드 (각 카드 밑에 건별 시나리오 포함) -->
     <section class="card">
       <div class="card-title">
         <span>미결 주문 목록 (건별 독립 · 기한임박순)</span>
@@ -516,7 +487,6 @@
       <div id="openOrdersList"></div>
     </section>
 
-    <!-- 5. 매입 완료 및 월별 실현 차익 -->
     <section class="card">
       <div class="card-title">
         <span>매입 완료 및 월별 실현 차익</span>
@@ -526,7 +496,6 @@
       <div id="doneOrdersList"></div>
     </section>
 
-    <!-- 6. 백업 / 복구 / 초기화 -->
     <section class="card">
       <div class="card-title">
         <span>데이터 백업 · 복구 · 초기화</span>
@@ -543,7 +512,7 @@
 
   <script>
     (function() {
-      const STORAGE_KEY = 'gooam_orders_per_order_v3';
+      const STORAGE_KEY = 'gooam_orders_per_order_v4';
       const TROY_OZ_GRAMS = 31.1035;
       const DON_GRAMS = 3.75;
 
@@ -552,8 +521,7 @@
         intlDonPrice: 583712,
         fxRate: 1321,
         diffLookback: 1,
-        avgDiff: 13000,
-        includeVat: false
+        avgDiff: 23000
       };
 
       function cloneDefault() {
@@ -642,15 +610,13 @@
         return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
       }
 
-      function donPriceToOzUsd(donPriceWon, fxRate, includeVat) {
+      function donPriceToOzUsd(donPriceWon, fxRate) {
         if (!fxRate || fxRate <= 0) return 0;
-        const baseWon = includeVat ? donPriceWon / 1.1 : donPriceWon;
-        return (baseWon * TROY_OZ_GRAMS) / DON_GRAMS / fxRate;
+        return (donPriceWon * TROY_OZ_GRAMS) / DON_GRAMS / fxRate;
       }
 
-      function ozUsdToDonPrice(ozUsd, fxRate, includeVat) {
-        const rawDon = (ozUsd * DON_GRAMS * fxRate) / TROY_OZ_GRAMS;
-        return includeVat ? rawDon * 1.1 : rawDon;
+      function ozUsdToDonPrice(ozUsd, fxRate) {
+        return (ozUsd * DON_GRAMS * fxRate) / TROY_OZ_GRAMS;
       }
 
       function calcOpenOrder(order, s, nowMs) {
@@ -664,10 +630,9 @@
         const deadlineMs = orderMs + deadlineHours * 3600 * 1000;
         const diffHours = (deadlineMs - nowMs) / (3600 * 1000);
 
-        const breakevenJongno = orderPrice - s.avgDiff;
-        const breakevenIntlDon = breakevenJongno - s.avgDiff;
-        const breakevenOz = donPriceToOzUsd(breakevenIntlDon, s.fxRate, s.includeVat);
-        const currentOz = donPriceToOzUsd(s.intlDonPrice, s.fxRate, s.includeVat);
+        const breakevenIntlDon = orderPrice - s.avgDiff;
+        const breakevenOz = donPriceToOzUsd(breakevenIntlDon, s.fxRate);
+        const currentOz = donPriceToOzUsd(s.intlDonPrice, s.fxRate);
         const ozGap = breakevenOz - currentOz;
         const ozGapPct = currentOz > 0 ? (ozGap / currentOz) * 100 : 0;
 
@@ -706,7 +671,7 @@
 
         const rows = deltas.map(function(dOz) {
           const simOz = Math.max(0, currentOz + dOz);
-          const simIntlDon = ozUsdToDonPrice(simOz, s.fxRate, s.includeVat);
+          const simIntlDon = ozUsdToDonPrice(simOz, s.fxRate);
           const simJongno = simIntlDon + s.avgDiff;
           const simPnl = (orderPrice - simJongno) * qty;
           const dLabel = dOz === 0 ? '현재' : (dOz > 0 ? '+$' + dOz : '-$' + Math.abs(dOz));
@@ -736,7 +701,6 @@
         document.getElementById('fxRate').value = String(s.fxRate);
         document.getElementById('avgDiff').value = fmtSignedInt(s.avgDiff);
         document.getElementById('diffLookback').value = String(s.diffLookback);
-        document.getElementById('includeVat').checked = Boolean(s.includeVat);
         if (!document.getElementById('orderTime').value) {
           document.getElementById('orderTime').value = getNowLocalInputValue();
         }
@@ -777,7 +741,7 @@
           topUrgentEl.className = 'val ' + rem.cls;
         }
 
-        const currentOz = donPriceToOzUsd(s.intlDonPrice, s.fxRate, s.includeVat);
+        const currentOz = donPriceToOzUsd(s.intlDonPrice, s.fxRate);
         const openListEl = document.getElementById('openOrdersList');
 
         if (openCalculated.length === 0) {
@@ -907,12 +871,6 @@
           syncInputsFromState();
           renderAll();
         });
-      });
-
-      document.getElementById('includeVat').addEventListener('change', function(e) {
-        state.settings.includeVat = e.target.checked;
-        saveState();
-        renderAll();
       });
 
       document.getElementById('orderForm').addEventListener('submit', function(e) {
