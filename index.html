@@ -177,9 +177,6 @@
 
     .profit { color: var(--profit); font-weight: 700; }
     .loss { color: var(--loss); font-weight: 700; }
-    .warn-time { color: var(--warn); font-weight: 700; white-space: nowrap; }
-    .danger-time { color: var(--loss); font-weight: 800; white-space: nowrap; }
-    .normal-time { color: #334155; font-weight: 700; white-space: nowrap; }
 
     .btn {
       border: none;
@@ -234,11 +231,7 @@
     }
 
     .order-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      padding-bottom: 7px;
+      padding-bottom: 8px;
       margin-bottom: 8px;
       border-bottom: 1px dashed #e2e8f0;
     }
@@ -247,12 +240,20 @@
       font-size: 15px;
       font-weight: 800;
       color: #0f172a;
+      margin-bottom: 4px;
     }
 
-    .order-meta {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 2px;
+    .order-price-line {
+      font-size: 14px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 3px;
+    }
+
+    .order-time-line {
+      font-size: 13px;
+      font-weight: 600;
+      color: #475569;
     }
 
     .order-metrics {
@@ -401,8 +402,8 @@
           <div class="val" id="topTotalQty">0.00돈</div>
         </div>
         <div class="mini-box">
-          <div class="lbl">가장 급한 기한</div>
-          <div class="val" id="topUrgent">-</div>
+          <div class="lbl">미결 주문 수</div>
+          <div class="val" id="topOrderSummary">0건</div>
         </div>
       </div>
     </section>
@@ -423,7 +424,7 @@
         </div>
         <div class="field">
           <label for="fxRate">적용 환율 (원/$)</label>
-          <input type="text" inputmode="decimal" id="fxRate" />
+          <input type="text" inputmode="numeric" id="fxRate" />
         </div>
         <div class="field">
           <label for="avgDiff">평균 차액 (종로 - 국제가, 원/돈)</label>
@@ -463,15 +464,15 @@
         <div class="grid-3">
           <div class="field">
             <label for="orderQty">수량 (돈)</label>
-            <input type="number" step="0.01" min="0.01" id="orderQty" placeholder="예: 30" required />
+            <input type="number" step="0.01" min="0.01" id="orderQty" placeholder="예: 10" required />
           </div>
           <div class="field">
             <label for="orderPrice">주문 단가 (원/돈)</label>
             <input type="text" inputmode="numeric" id="orderPrice" placeholder="예: 610,000" required />
           </div>
           <div class="field">
-            <label for="deadlineHours">매입 기한 (시간)</label>
-            <input type="number" step="1" min="1" id="deadlineHours" value="48" required />
+            <label for="orderJongnoPrice">주문 당시 종로시세</label>
+            <input type="text" inputmode="numeric" id="orderJongnoPrice" placeholder="자동입력" required />
           </div>
         </div>
 
@@ -481,7 +482,7 @@
 
     <section class="card">
       <div class="card-title">
-        <span>미결 주문 목록 (건별 독립 · 기한임박순)</span>
+        <span>미결 주문 목록 (건별 독립)</span>
         <span class="badge" id="openListCount">0건</span>
       </div>
       <div id="openOrdersList"></div>
@@ -512,7 +513,7 @@
 
   <script>
     (function() {
-      const STORAGE_KEY = 'gooam_orders_per_order_v4';
+      const STORAGE_KEY = 'gooam_orders_per_order_v5';
       const TROY_OZ_GRAMS = 31.1035;
       const DON_GRAMS = 3.75;
 
@@ -559,7 +560,7 @@
       function parseNum(val, fallback) {
         const fb = fallback === undefined ? 0 : fallback;
         if (typeof val === 'number') return isFinite(val) ? val : fb;
-        const cleaned = String(val || '').replace(/,/g, '').trim();
+        const cleaned = String(val || '').replace(/,/g, '').replace(/원/g, '').trim();
         if (!cleaned) return fb;
         const n = Number(cleaned);
         return isFinite(n) ? n : fb;
@@ -619,19 +620,16 @@
         return (ozUsd * DON_GRAMS * fxRate) / TROY_OZ_GRAMS;
       }
 
-      function calcOpenOrder(order, s, nowMs) {
+      function calcOpenOrder(order, s) {
         const qty = Number(order.qty) || 0;
         const orderPrice = Number(order.orderPrice) || 0;
-        const deadlineHours = Number(order.deadlineHours) || 48;
-        const orderMs = new Date(order.orderTime).getTime();
+        const orderJongno = Number(order.orderJongnoPrice) || s.jongnoPrice;
 
         const unitPnl = orderPrice - s.jongnoPrice;
         const totalPnl = unitPnl * qty;
-        const deadlineMs = orderMs + deadlineHours * 3600 * 1000;
-        const diffHours = (deadlineMs - nowMs) / (3600 * 1000);
 
-        const breakevenIntlDon = orderPrice - s.avgDiff;
-        const breakevenOz = donPriceToOzUsd(breakevenIntlDon, s.fxRate);
+        const targetIntlDon = orderJongno - s.avgDiff;
+        const breakevenOz = donPriceToOzUsd(targetIntlDon, s.fxRate);
         const currentOz = donPriceToOzUsd(s.intlDonPrice, s.fxRate);
         const ozGap = breakevenOz - currentOz;
         const ozGapPct = currentOz > 0 ? (ozGap / currentOz) * 100 : 0;
@@ -639,21 +637,13 @@
         return {
           qty: qty,
           orderPrice: orderPrice,
+          orderJongno: orderJongno,
           unitPnl: unitPnl,
           totalPnl: totalPnl,
-          diffHours: diffHours,
           breakevenOz: breakevenOz,
           ozGap: ozGap,
           ozGapPct: ozGapPct
         };
-      }
-
-      function formatRemainingHours(diffHours) {
-        if (!isFinite(diffHours)) return { text: '-', cls: 'normal-time' };
-        if (diffHours <= 0) return { text: '초과 ' + fmtDec(Math.abs(diffHours), 1) + 'h', cls: 'danger-time' };
-        if (diffHours <= 12) return { text: fmtDec(diffHours, 1) + 'h 남음', cls: 'danger-time' };
-        if (diffHours <= 24) return { text: fmtDec(diffHours, 1) + 'h 남음', cls: 'warn-time' };
-        return { text: fmtDec(diffHours, 1) + 'h 남음', cls: 'normal-time' };
       }
 
       function escapeHtml(str) {
@@ -694,52 +684,40 @@
           '</div>';
       }
 
-      function syncInputsFromState() {
+      function syncInputsFromState(syncOrderJongno) {
         const s = state.settings;
         document.getElementById('jongnoPrice').value = fmtInt(s.jongnoPrice);
         document.getElementById('intlDonPrice').value = fmtInt(s.intlDonPrice);
-        document.getElementById('fxRate').value = String(s.fxRate);
+        document.getElementById('fxRate').value = fmtInt(s.fxRate);
         document.getElementById('avgDiff').value = fmtSignedInt(s.avgDiff);
         document.getElementById('diffLookback').value = String(s.diffLookback);
         if (!document.getElementById('orderTime').value) {
           document.getElementById('orderTime').value = getNowLocalInputValue();
         }
+        if (syncOrderJongno || !document.getElementById('orderJongnoPrice').value) {
+          document.getElementById('orderJongnoPrice').value = fmtInt(s.jongnoPrice);
+        }
       }
 
       function renderAll() {
         const s = state.settings;
-        const nowMs = Date.now();
         document.getElementById('refJongno').value = fmtInt(s.intlDonPrice + s.avgDiff) + ' 원';
 
         const openOrders = state.orders.filter(function(o) { return o.status === '미매입'; });
         const doneOrders = state.orders.filter(function(o) { return o.status === '매입완료'; });
 
         let totalQty = 0;
-        let minHours = Infinity;
-
-        const openCalculated = openOrders
-          .map(function(o) {
-            const calc = calcOpenOrder(o, s, nowMs);
-            totalQty += calc.qty;
-            if (calc.diffHours < minHours) minHours = calc.diffHours;
-            return { order: o, calc: calc };
-          })
-          .sort(function(a, b) { return a.calc.diffHours - b.calc.diffHours; });
+        const openCalculated = openOrders.map(function(o) {
+          const calc = calcOpenOrder(o, s);
+          totalQty += calc.qty;
+          return { order: o, calc: calc };
+        });
 
         document.getElementById('topOpenCount').textContent = openOrders.length + '건';
         document.getElementById('topTotalQty').textContent = fmtDec(totalQty, 2) + '돈';
+        document.getElementById('topOrderSummary').textContent = openOrders.length + '건 진행';
         document.getElementById('openListCount').textContent = openOrders.length + '건';
         document.getElementById('doneListCount').textContent = doneOrders.length + '건';
-
-        const topUrgentEl = document.getElementById('topUrgent');
-        if (openOrders.length === 0) {
-          topUrgentEl.textContent = '-';
-          topUrgentEl.className = 'val';
-        } else {
-          const rem = formatRemainingHours(minHours);
-          topUrgentEl.textContent = rem.text;
-          topUrgentEl.className = 'val ' + rem.cls;
-        }
 
         const currentOz = donPriceToOzUsd(s.intlDonPrice, s.fxRate);
         const openListEl = document.getElementById('openOrdersList');
@@ -750,16 +728,13 @@
           openListEl.innerHTML = openCalculated.map(function(item) {
             const order = item.order;
             const calc = item.calc;
-            const rem = formatRemainingHours(calc.diffHours);
             const vendorLabel = order.vendor ? escapeHtml(order.vendor) : '미지정 업체';
 
             return '<div class="order-card" data-id="' + order.id + '">' +
               '<div class="order-head">' +
-                '<div>' +
-                  '<div class="order-vendor">' + vendorLabel + ' · ' + fmtDec(calc.qty, 2) + '돈</div>' +
-                  '<div class="order-meta">주문단가 ' + fmtInt(calc.orderPrice) + '원/돈 · 접수 ' + formatDateTimeShort(order.orderTime) + ' (' + order.deadlineHours + 'h)</div>' +
-                '</div>' +
-                '<div class="' + rem.cls + '" style="font-size:12px;">' + rem.text + '</div>' +
+                '<div class="order-vendor">' + vendorLabel + ' · ' + fmtDec(calc.qty, 2) + '돈</div>' +
+                '<div class="order-price-line">주문단가 ' + fmtInt(calc.orderPrice) + '원 · 당시종로 ' + fmtInt(calc.orderJongno) + '원</div>' +
+                '<div class="order-time-line">접수 ' + formatDateTimeShort(order.orderTime) + '</div>' +
               '</div>' +
 
               '<div class="order-metrics">' +
@@ -772,7 +747,7 @@
                   '<strong class="' + pnlClass(calc.totalPnl) + '">' + fmtSignedInt(calc.totalPnl) + '원</strong>' +
                 '</div>' +
                 '<div class="metric-box">' +
-                  '<span>마진 소멸 국제가</span>' +
+                  '<span>마진 소멸 국제가 (당시종로 기준)</span>' +
                   '<strong>$' + fmtDec(calc.breakevenOz, 1) + '/oz</strong>' +
                 '</div>' +
                 '<div class="metric-box">' +
@@ -813,11 +788,9 @@
             const rTotal = Number(o.realizedTotal) || 0;
             return '<div class="order-card" style="margin-bottom:8px;">' +
               '<div class="order-head" style="margin-bottom:6px; padding-bottom:6px;">' +
-                '<div>' +
-                  '<div class="order-vendor">' + vendorLabel + ' · ' + fmtDec(Number(o.qty) || 0, 2) + '돈</div>' +
-                  '<div class="order-meta">주문 ' + fmtInt(o.orderPrice) + '원 → 매입 ' + fmtInt(o.buyPrice) + '원 · ' + formatDateTimeShort(o.settledAt) + '</div>' +
-                '</div>' +
-                '<div class="' + pnlClass(rTotal) + '" style="font-size:14px;">' + fmtSignedInt(rTotal) + '원</div>' +
+                '<div class="order-vendor">' + vendorLabel + ' · ' + fmtDec(Number(o.qty) || 0, 2) + '돈</div>' +
+                '<div class="order-price-line">주문 ' + fmtInt(o.orderPrice) + '원 → 매입 ' + fmtInt(o.buyPrice) + '원</div>' +
+                '<div class="order-time-line">완료 ' + formatDateTimeShort(o.settledAt) + ' · <span class="' + pnlClass(rTotal) + '">' + fmtSignedInt(rTotal) + '원</span></div>' +
               '</div>' +
               '<div style="display:flex; justify-content:space-between; align-items:center; font-size:12px;">' +
                 '<span>돈당 실현: <strong class="' + pnlClass(rUnit) + '">' + fmtSignedInt(rUnit) + '원</strong></span>' +
@@ -862,15 +835,23 @@
       ['jongnoPrice', 'intlDonPrice', 'fxRate', 'diffLookback', 'avgDiff'].forEach(function(id) {
         document.getElementById(id).addEventListener('change', function() {
           const s = state.settings;
+          const prevJongno = s.jongnoPrice;
           s.jongnoPrice = parseNum(document.getElementById('jongnoPrice').value, s.jongnoPrice);
           s.intlDonPrice = parseNum(document.getElementById('intlDonPrice').value, s.intlDonPrice);
-          s.fxRate = Math.max(1, parseNum(document.getElementById('fxRate').value, s.fxRate));
+          s.fxRate = Math.max(1, Math.round(parseNum(document.getElementById('fxRate').value, s.fxRate)));
           s.diffLookback = Math.max(1, Math.round(parseNum(document.getElementById('diffLookback').value, s.diffLookback)));
           s.avgDiff = parseNum(document.getElementById('avgDiff').value, s.avgDiff);
           saveState();
-          syncInputsFromState();
+          const currentOrderJongnoVal = parseNum(document.getElementById('orderJongnoPrice').value, prevJongno);
+          const shouldSyncOrderJongno = currentOrderJongnoVal === prevJongno;
+          syncInputsFromState(shouldSyncOrderJongno);
           renderAll();
         });
+      });
+
+      document.getElementById('orderJongnoPrice').addEventListener('change', function() {
+        const val = parseNum(document.getElementById('orderJongnoPrice').value, state.settings.jongnoPrice);
+        document.getElementById('orderJongnoPrice').value = fmtInt(val);
       });
 
       document.getElementById('orderForm').addEventListener('submit', function(e) {
@@ -879,7 +860,7 @@
         const vendor = document.getElementById('vendorName').value.trim();
         const qty = parseNum(document.getElementById('orderQty').value, 0);
         const orderPrice = parseNum(document.getElementById('orderPrice').value, 0);
-        const deadlineHours = Math.max(1, parseNum(document.getElementById('deadlineHours').value, 48));
+        const orderJongnoPrice = parseNum(document.getElementById('orderJongnoPrice').value, state.settings.jongnoPrice);
 
         if (qty <= 0 || orderPrice <= 0) {
           alert('수량(돈)과 주문 단가(원/돈)를 정확히 입력해주세요.');
@@ -892,7 +873,7 @@
           vendor: vendor,
           qty: qty,
           orderPrice: orderPrice,
-          deadlineHours: deadlineHours,
+          orderJongnoPrice: orderJongnoPrice,
           status: '미매입',
           buyPrice: null,
           settledAt: null,
@@ -904,6 +885,7 @@
         document.getElementById('vendorName').value = '';
         document.getElementById('orderQty').value = '';
         document.getElementById('orderPrice').value = '';
+        document.getElementById('orderJongnoPrice').value = fmtInt(state.settings.jongnoPrice);
         document.getElementById('orderTime').value = getNowLocalInputValue();
         renderAll();
       });
@@ -934,7 +916,7 @@
               orders: parsed && Array.isArray(parsed.orders) ? parsed.orders : []
             };
             saveState();
-            syncInputsFromState();
+            syncInputsFromState(true);
             renderAll();
             alert('백업 데이터를 불러왔습니다.');
           } catch (err) {
@@ -949,11 +931,11 @@
         if (!confirm('저장된 모든 미결/완료 주문과 기준값을 초기화할까요?')) return;
         state = cloneDefault();
         saveState();
-        syncInputsFromState();
+        syncInputsFromState(true);
         renderAll();
       });
 
-      syncInputsFromState();
+      syncInputsFromState(true);
       renderAll();
     })();
   </script>
