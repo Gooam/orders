@@ -13,10 +13,10 @@
       --line: #e2e8f0;
       --primary: #1d4ed8;
       --primary-soft: #eff6ff;
-      --profit: #1d4ed8;   /* 이익: 파랑 */
-      --loss: #dc2626;     /* 손실: 빨강 */
+      --profit: #1d4ed8;
+      --loss: #dc2626;
       --loss-bg: #fef2f2;
-      --warn: #d97706;     /* 24시간 이하: 주황 */
+      --warn: #d97706;
       --ok: #0f766e;
       --radius: 14px;
     }
@@ -135,11 +135,6 @@
       outline: none;
     }
 
-    input:focus, select:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
-    }
-
     input[readonly] {
       background: #f8fafc;
       color: #334155;
@@ -165,25 +160,10 @@
       word-break: keep-all;
     }
 
-    .profit {
-      color: var(--profit);
-      font-weight: 700;
-    }
-
-    .loss {
-      color: var(--loss);
-      font-weight: 700;
-    }
-
-    .warn-time {
-      color: var(--warn);
-      font-weight: 700;
-    }
-
-    .danger-time {
-      color: var(--loss);
-      font-weight: 800;
-    }
+    .profit { color: var(--profit); font-weight: 700; }
+    .loss { color: var(--loss); font-weight: 700; }
+    .warn-time { color: var(--warn); font-weight: 700; }
+    .danger-time { color: var(--loss); font-weight: 800; }
 
     .btn {
       border: none;
@@ -197,34 +177,11 @@
       gap: 6px;
     }
 
-    .btn-primary {
-      background: var(--primary);
-      color: #ffffff;
-      width: 100%;
-    }
-
-    .btn-soft {
-      background: #f1f5f9;
-      color: #1e293b;
-      border: 1px solid #cbd5e1;
-    }
-
-    .btn-success {
-      background: var(--ok);
-      color: #ffffff;
-    }
-
-    .btn-danger-soft {
-      background: var(--loss-bg);
-      color: var(--loss);
-      border: 1px solid #fecaca;
-    }
-
-    .btn-sm {
-      padding: 7px 10px;
-      font-size: 12px;
-      border-radius: 8px;
-    }
+    .btn-primary { background: var(--primary); color: #ffffff; width: 100%; }
+    .btn-soft { background: #f1f5f9; color: #1e293b; border: 1px solid #cbd5e1; }
+    .btn-success { background: var(--ok); color: #ffffff; }
+    .btn-danger-soft { background: var(--loss-bg); color: var(--loss); border: 1px solid #fecaca; }
+    .btn-sm { padding: 7px 10px; font-size: 12px; border-radius: 8px; }
 
     .order-card {
       border: 1px solid var(--line);
@@ -242,15 +199,8 @@
       margin-bottom: 8px;
     }
 
-    .order-title {
-      font-size: 15px;
-      font-weight: 800;
-    }
-
-    .order-sub {
-      font-size: 12px;
-      color: var(--muted);
-    }
+    .order-title { font-size: 15px; font-weight: 800; }
+    .order-sub { font-size: 12px; color: var(--muted); }
 
     .order-metrics {
       display: grid;
@@ -263,72 +213,611 @@
       font-size: 13px;
     }
 
-    .metric-item span {
-      display: block;
-      font-size: 11px;
-      color: var(--muted);
-    }
+    .metric-item span { display: block; font-size: 11px; color: var(--muted); }
+    .metric-item strong { font-size: 14px; }
+    .order-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
-    .metric-item strong {
-      font-size: 14px;
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+    th:first-child, td:first-child { text-align: left; }
+    th { background: #f8fafc; color: var(--muted); font-weight: 700; }
+    .table-wrap { overflow-x: auto; }
 
-    .order-actions {
+    .check-row { display: flex; align-items: center; gap: 8px; font-size: 13px; margin-top: 6px; }
+    .check-row input[type="checkbox"] { width: 18px; height: 18px; margin: 0; }
+    .empty-msg { text-align: center; color: var(--muted); padding: 18px 10px; font-size: 13px; }
+    .io-bar { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .monthly-item {
       display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
-    }
-
-    th, td {
-      padding: 8px 6px;
-      border-bottom: 1px solid var(--line);
-      text-align: right;
-      white-space: nowrap;
-    }
-
-    th:first-child, td:first-child {
-      text-align: left;
-    }
-
-    th {
-      background: #f8fafc;
-      color: var(--muted);
-      font-weight: 700;
-    }
-
-    .table-wrap {
-      overflow-x: auto;
-    }
-
-    .check-row {
-      display: flex;
+      justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      font-size: 13px;
-      margin-top: 6px;
-    }
-
-    .check-row input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
-      margin: 0;
-    }
-
-    .empty-msg {
-      text-align: center;
-      color: var(--muted);
-      padding: 18px 10px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: #f8fafc;
+      margin-bottom: 6px;
       font-size: 13px;
     }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>미결 주문 관리 · 금시세 조달 시뮬레이터</h1>
+      <p>확정 주문 단가 vs. 종로·국제 시세 조달 타이밍 관리 (기기 내 자동저장)</p>
+    </header>
 
-    .io-bar {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 8px;
-      margin
+    <section class="card">
+      <div class="card-title">
+        <span>전체 요약 (미결 주문 기준)</span>
+        <span class="badge" id="openCountBadge">미매입 0건</span>
+      </div>
+      <div class="grid-2">
+        <div class="summary-box">
+          <div class="summary-label">미매입 총 수량</div>
+          <div class="summary-val" id="sumQty">0.00 돈</div>
+        </div>
+        <div class="summary-box">
+          <div class="summary-label">가중평균 주문 단가</div>
+          <div class="summary-val" id="sumAvgPrice">0 원</div>
+        </div>
+        <div class="summary-box">
+          <div class="summary-label">총 평가손익</div>
+          <div class="summary-val" id="sumPnl">0 원</div>
+        </div>
+        <div class="summary-box">
+          <div class="summary-label">가장 임박한 기한</div>
+          <div class="summary-val" id="sumUrgent">-</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">
+        <span>현재 시세 기준값</span>
+        <span class="badge">자동저장 · 직접입력</span>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="jongnoPrice">현재 종로시세 (원/돈)</label>
+          <input type="text" inputmode="numeric" id="jongnoPrice" />
+        </div>
+        <div class="field">
+          <label for="intlDonPrice">현재 국제가 환산 (원/돈)</label>
+          <input type="text" inputmode="numeric" id="intlDonPrice" />
+        </div>
+        <div class="field">
+          <label for="fxRate">적용 환율 (원/$)</label>
+          <input type="text" inputmode="decimal" id="fxRate" />
+        </div>
+        <div class="field">
+          <label for="diffLookback">최근 N회 평균 차액 횟수</label>
+          <input type="number" min="1" max="100" id="diffLookback" />
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top: 6px;">
+        <div class="field">
+          <label for="avgDiff">평균 차액 (종로 - 국제가, 원/돈)</label>
+          <input type="text" inputmode="numeric" id="avgDiff" />
+        </div>
+        <div class="field">
+          <label for="refJongno">참고 예상 종로 (국제가 + 평균차액)</label>
+          <input type="text" id="refJongno" readonly />
+        </div>
+      </div>
+
+      <div class="check-row">
+        <input type="checkbox" id="includeVat" />
+        <label for="includeVat" style="color: var(--text); font-weight: 500;">
+          국제가(돈) 환산에 부가세(10%, ×1.1) 반영 기준 사용
+        </label>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">
+        <span>국제금 변동 시나리오 (-$50 ~ +$50)</span>
+        <span class="badge">현재 환율 기준</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>국제금 변동</th>
+              <th>예상 국제가($/oz)</th>
+              <th>예상 종로(원/돈)</th>
+              <th>총 평가손익(원)</th>
+            </tr>
+          </thead>
+          <tbody id="scenarioBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">
+        <span>새 주문 입력</span>
+        <span class="badge">한 줄 추가</span>
+      </div>
+      <form id="orderForm">
+        <div class="grid-2">
+          <div class="field">
+            <label for="orderTime">주문 일시 (기본: 지금)</label>
+            <input type="datetime-local" id="orderTime" required />
+          </div>
+          <div class="field">
+            <label for="vendorName">업체명 / 코드 (선택)</label>
+            <input type="text" id="vendorName" placeholder="예: 마산창원, 유성티파니" />
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label for="orderQty">수량 (돈)</label>
+            <input type="number" step="0.01" min="0.01" id="orderQty" placeholder="예: 100" required />
+          </div>
+          <div class="field">
+            <label for="orderPrice">주문 단가 (원/돈)</label>
+            <input type="text" inputmode="numeric" id="orderPrice" placeholder="예: 610,000" required />
+          </div>
+          <div class="field">
+            <label for="deadlineHours">매입 기한 (시간)</label>
+            <input type="number" step="1" min="1" id="deadlineHours" value="48" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="orderStatus">초기 상태</label>
+          <select id="orderStatus">
+            <option value="미매입" selected>미매입</option>
+            <option value="매입완료">매입완료</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary">+ 주문 등록하기</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="card-title">
+        <span>미매입 주문 현황</span>
+        <span class="badge" id="openListCount">0건</span>
+      </div>
+      <div id="openOrdersList"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">
+        <span>매입 완료 및 월별 실현 차익</span>
+        <span class="badge" id="doneListCount">0건</span>
+      </div>
+      <div id="monthlyRealizedList" style="margin-bottom: 10px;"></div>
+      <div id="doneOrdersList"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">
+        <span>데이터 백업 · 복구 · 초기화</span>
+        <span class="badge">JSON 파일</span>
+      </div>
+      <div class="io-bar">
+        <button type="button" class="btn btn-soft btn-sm" id="btnExport">백업(내보내기)</button>
+        <button type="button" class="btn btn-soft btn-sm" id="btnImportTrigger">복구(불러오기)</button>
+        <button type="button" class="btn btn-danger-soft btn-sm" id="btnReset">초기화</button>
+      </div>
+      <input type="file" id="importFile" accept=".json,application/json" style="display: none;" />
+    </section>
+  </div>
+
+  <script>
+    (function() {
+      const STORAGE_KEY = 'gooam_orders_standalone_v3';
+      const TROY_OZ_GRAMS = 31.1035;
+      const DON_GRAMS = 3.75;
+
+      const defaultSettings = {
+        jongnoPrice: 605000,
+        intlDonPrice: 592000,
+        fxRate: 1380,
+        diffLookback: 10,
+        avgDiff: 13000,
+        includeVat: false
+      };
+
+      function cloneDefault() {
+        return {
+          settings: Object.assign({}, defaultSettings),
+          orders: []
+        };
+      }
+
+      function loadState() {
+        try {
+          if (!window.localStorage) return cloneDefault();
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return cloneDefault();
+          const parsed = JSON.parse(raw);
+          return {
+            settings: Object.assign({}, defaultSettings, parsed && parsed.settings ? parsed.settings : {}),
+            orders: parsed && Array.isArray(parsed.orders) ? parsed.orders : []
+          };
+        } catch (e) {
+          return cloneDefault();
+        }
+      }
+
+      let state = loadState();
+
+      function saveState() {
+        try {
+          if (window.localStorage) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          }
+        } catch (e) {}
+      }
+
+      function parseNum(val, fallback) {
+        const fb = fallback === undefined ? 0 : fallback;
+        if (typeof val === 'number') return isFinite(val) ? val : fb;
+        const cleaned = String(val || '').replace(/,/g, '').trim();
+        if (!cleaned) return fb;
+        const n = Number(cleaned);
+        return isFinite(n) ? n : fb;
+      }
+
+      function fmtInt(n) {
+        return Math.round(Number(n) || 0).toLocaleString('ko-KR');
+      }
+
+      function fmtSignedInt(n) {
+        const rounded = Math.round(Number(n) || 0);
+        if (rounded > 0) return '+' + rounded.toLocaleString('ko-KR');
+        return rounded.toLocaleString('ko-KR');
+      }
+
+      function fmtDec(n, digits) {
+        const d = digits === undefined ? 1 : digits;
+        const num = Number(n);
+        if (!isFinite(num)) return '0';
+        return num.toLocaleString('ko-KR', { minimumFractionDigits: d, maximumFractionDigits: d });
+      }
+
+      function pnlClass(val) {
+        if (val > 0) return 'profit';
+        if (val < 0) return 'loss';
+        return '';
+      }
+
+      function getNowLocalInputValue() {
+        const now = new Date();
+        const offset = now.getTimezoneOffset() * 60000;
+        return new Date(now.getTime() - offset).toISOString().slice(0, 16);
+      }
+
+      function formatDateTimeShort(isoOrLocal) {
+        const d = new Date(isoOrLocal);
+        if (isNaN(d.getTime())) return '-';
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mi = String(d.getMinutes()).padStart(2, '0');
+        return mm + '/' + dd + ' ' + hh + ':' + mi;
+      }
+
+      function getMonthKey(dateInput) {
+        const d = new Date(dateInput);
+        if (isNaN(d.getTime())) return '미분류';
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+      }
+
+      function donPriceToOzUsd(donPriceWon, fxRate, includeVat) {
+        if (!fxRate || fxRate <= 0) return 0;
+        const baseWon = includeVat ? donPriceWon / 1.1 : donPriceWon;
+        return (baseWon * TROY_OZ_GRAMS) / DON_GRAMS / fxRate;
+      }
+
+      function ozUsdToDonPrice(ozUsd, fxRate, includeVat) {
+        const rawDon = (ozUsd * DON_GRAMS * fxRate) / TROY_OZ_GRAMS;
+        return includeVat ? rawDon * 1.1 : rawDon;
+      }
+
+      function calcOpenOrder(order, s, nowMs) {
+        const qty = Number(order.qty) || 0;
+        const orderPrice = Number(order.orderPrice) || 0;
+        const deadlineHours = Number(order.deadlineHours) || 48;
+        const orderMs = new Date(order.orderTime).getTime();
+
+        const unitPnl = orderPrice - s.jongnoPrice;
+        const totalPnl = unitPnl * qty;
+        const deadlineMs = orderMs + deadlineHours * 3600 * 1000;
+        const diffHours = (deadlineMs - nowMs) / (3600 * 1000);
+
+        const breakevenJongno = orderPrice - s.avgDiff;
+        const breakevenIntlDon = breakevenJongno - s.avgDiff;
+        const breakevenOz = donPriceToOzUsd(breakevenIntlDon, s.fxRate, s.includeVat);
+        const currentOz = donPriceToOzUsd(s.intlDonPrice, s.fxRate, s.includeVat);
+        const ozGap = breakevenOz - currentOz;
+        const ozGapPct = currentOz > 0 ? (ozGap / currentOz) * 100 : 0;
+
+        return { qty: qty, orderPrice: orderPrice, unitPnl: unitPnl, totalPnl: totalPnl, diffHours: diffHours, breakevenOz: breakevenOz, ozGap: ozGap, ozGapPct: ozGapPct };
+      }
+
+      function formatRemainingHours(diffHours) {
+        if (!isFinite(diffHours)) return { text: '-', cls: '' };
+        if (diffHours <= 0) return { text: '기한초과 (' + fmtDec(Math.abs(diffHours), 1) + 'h)', cls: 'danger-time' };
+        if (diffHours <= 12) return { text: fmtDec(diffHours, 1) + '시간 남음', cls: 'danger-time' };
+        if (diffHours <= 24) return { text: fmtDec(diffHours, 1) + '시간 남음', cls: 'warn-time' };
+        return { text: fmtDec(diffHours, 1) + '시간 남음', cls: '' };
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function syncInputsFromState() {
+        const s = state.settings;
+        document.getElementById('jongnoPrice').value = fmtInt(s.jongnoPrice);
+        document.getElementById('intlDonPrice').value = fmtInt(s.intlDonPrice);
+        document.getElementById('fxRate').value = String(s.fxRate);
+        document.getElementById('diffLookback').value = String(s.diffLookback);
+        document.getElementById('avgDiff').value = fmtSignedInt(s.avgDiff);
+        document.getElementById('includeVat').checked = Boolean(s.includeVat);
+        if (!document.getElementById('orderTime').value) {
+          document.getElementById('orderTime').value = getNowLocalInputValue();
+        }
+      }
+
+      function renderAll() {
+        const s = state.settings;
+        const nowMs = Date.now();
+        document.getElementById('refJongno').value = fmtInt(s.intlDonPrice + s.avgDiff) + ' 원';
+
+        const openOrders = state.orders.filter(function(o) { return o.status === '미매입'; });
+        const doneOrders = state.orders.filter(function(o) { return o.status === '매입완료'; });
+
+        let totalQty = 0;
+        let weightedPriceSum = 0;
+        let totalPnl = 0;
+        let minHours = Infinity;
+
+        const openCalculated = openOrders.map(function(o) {
+          const calc = calcOpenOrder(o, s, nowMs);
+          totalQty += calc.qty;
+          weightedPriceSum += calc.orderPrice * calc.qty;
+          totalPnl += calc.totalPnl;
+          if (calc.diffHours < minHours) minHours = calc.diffHours;
+          return { order: o, calc: calc };
+        });
+
+        const avgOrderPrice = totalQty > 0 ? weightedPriceSum / totalQty : 0;
+
+        document.getElementById('openCountBadge').textContent = '미매입 ' + openOrders.length + '건';
+        document.getElementById('openListCount').textContent = openOrders.length + '건';
+        document.getElementById('doneListCount').textContent = doneOrders.length + '건';
+        document.getElementById('sumQty').textContent = fmtDec(totalQty, 2) + ' 돈';
+        document.getElementById('sumAvgPrice').textContent = fmtInt(avgOrderPrice) + ' 원';
+
+        const sumPnlEl = document.getElementById('sumPnl');
+        sumPnlEl.textContent = fmtSignedInt(totalPnl) + ' 원';
+        sumPnlEl.className = 'summary-val ' + pnlClass(totalPnl);
+
+        const sumUrgentEl = document.getElementById('sumUrgent');
+        if (openOrders.length === 0) {
+          sumUrgentEl.textContent = '-';
+          sumUrgentEl.className = 'summary-val';
+        } else {
+          const rem = formatRemainingHours(minHours);
+          sumUrgentEl.textContent = rem.text;
+          sumUrgentEl.className = 'summary-val ' + rem.cls;
+        }
+
+        const currentOz = donPriceToOzUsd(s.intlDonPrice, s.fxRate, s.includeVat);
+        const deltas = [-50, -25, 0, 25, 50];
+        document.getElementById('scenarioBody').innerHTML = deltas.map(function(dOz) {
+          const simOz = Math.max(0, currentOz + dOz);
+          const simIntlDon = ozUsdToDonPrice(simOz, s.fxRate, s.includeVat);
+          const simJongno = simIntlDon + s.avgDiff;
+          const simTotalPnl = openOrders.reduce(function(acc, o) {
+            return acc + ((Number(o.orderPrice) || 0) - simJongno) * (Number(o.qty) || 0);
+          }, 0);
+          const dLabel = dOz === 0 ? '0 (현재)' : (dOz > 0 ? '+$' + dOz : '-$' + Math.abs(dOz));
+          return '<tr><td><strong>' + dLabel + '</strong></td><td>$' + fmtDec(simOz, 1) + '</td><td>' + fmtInt(simJongno) + '</td><td class="' + pnlClass(simTotalPnl) + '">' + fmtSignedInt(simTotalPnl) + '</td></tr>';
+        }).join('');
+
+        const openListEl = document.getElementById('openOrdersList');
+        if (openCalculated.length === 0) {
+          openListEl.innerHTML = '<div class="empty-msg">현재 미매입 주문이 없습니다. 위에서 새 주문을 추가해 보세요.</div>';
+        } else {
+          openListEl.innerHTML = openCalculated.map(function(item) {
+            const order = item.order;
+            const calc = item.calc;
+            const rem = formatRemainingHours(calc.diffHours);
+            const vendorText = order.vendor ? ' · ' + escapeHtml(order.vendor) : '';
+            return '<div class="order-card" data-id="' + order.id + '">' +
+              '<div class="order-top"><div><div class="order-title">' + fmtDec(calc.qty, 2) + '돈 @ ' + fmtInt(calc.orderPrice) + '원' + vendorText + '</div>' +
+              '<div class="order-sub">주문: ' + formatDateTimeShort(order.orderTime) + ' · 기한 ' + order.deadlineHours + 'h</div></div>' +
+              '<div class="' + rem.cls + '" style="font-size:13px;">' + rem.text + '</div></div>' +
+              '<div class="order-metrics">' +
+              '<div class="metric-item"><span>평가차익 (원/돈)</span><strong class="' + pnlClass(calc.unitPnl) + '">' + fmtSignedInt(calc.unitPnl) + '원</strong></div>' +
+              '<div class="metric-item"><span>평가손익 합계</span><strong class="' + pnlClass(calc.totalPnl) + '">' + fmtSignedInt(calc.totalPnl) + '원</strong></div>' +
+              '<div class="metric-item"><span>마진 소멸 국제가</span><strong>$' + fmtDec(calc.breakevenOz, 1) + '/oz</strong></div>' +
+              '<div class="metric-item"><span>현재가 대비 여유</span><strong class="' + pnlClass(calc.ozGap) + '">' + (calc.ozGap >= 0 ? '+' : '') + '$' + fmtDec(calc.ozGap, 1) + ' (' + (calc.ozGapPct >= 0 ? '+' : '') + fmtDec(calc.ozGapPct, 1) + '%)</strong></div>' +
+              '</div>' +
+              '<div class="order-actions">' +
+              '<button type="button" class="btn btn-success btn-sm" onclick="completeOrderPrompt(\'' + order.id + '\')">매입 완료 처리</button>' +
+              '<button type="button" class="btn btn-danger-soft btn-sm" onclick="deleteOrder(\'' + order.id + '\')">삭제</button>' +
+              '</div></div>';
+          }).join('');
+        }
+
+        const monthlyMap = {};
+        doneOrders.forEach(function(o) {
+          const mKey = getMonthKey(o.settledAt || o.orderTime);
+          monthlyMap[mKey] = (monthlyMap[mKey] || 0) + (Number(o.realizedTotal) || 0);
+        });
+
+        const monthKeys = Object.keys(monthlyMap).sort().reverse();
+        document.getElementById('monthlyRealizedList').innerHTML = monthKeys.map(function(mk) {
+          const val = monthlyMap[mk];
+          return '<div class="monthly-item"><span><strong>' + mk + '</strong> 월별 실현 차익</span><span class="' + pnlClass(val) + '">' + fmtSignedInt(val) + ' 원</span></div>';
+        }).join('');
+
+        const doneListEl = document.getElementById('doneOrdersList');
+        if (doneOrders.length === 0) {
+          doneListEl.innerHTML = '<div class="empty-msg">매입 완료된 주문 내역이 없습니다.</div>';
+        } else {
+          doneListEl.innerHTML = doneOrders.slice().reverse().map(function(o) {
+            const vendorText = o.vendor ? ' · ' + escapeHtml(o.vendor) : '';
+            const rUnit = Number(o.realizedUnit) || 0;
+            const rTotal = Number(o.realizedTotal) || 0;
+            return '<div class="order-card">' +
+              '<div class="order-top"><div><div class="order-title">' + fmtDec(Number(o.qty) || 0, 2) + '돈 @ ' + fmtInt(o.orderPrice) + '원' + vendorText + '</div>' +
+              '<div class="order-sub">매입가: ' + fmtInt(o.buyPrice) + '원 · 완료: ' + formatDateTimeShort(o.settledAt) + '</div></div>' +
+              '<div class="' + pnlClass(rTotal) + '">' + fmtSignedInt(rTotal) + '원</div></div>' +
+              '<div class="order-sub" style="margin-bottom:8px;">실현 차익: <span class="' + pnlClass(rUnit) + '">' + fmtSignedInt(rUnit) + '원/돈</span></div>' +
+              '<button type="button" class="btn btn-danger-soft btn-sm" onclick="deleteOrder(\'' + o.id + '\')">내역 삭제</button></div>';
+          }).join('');
+        }
+      }
+
+      window.completeOrderPrompt = function(id) {
+        const target = state.orders.find(function(o) { return o.id === id; });
+        if (!target) return;
+        const defaultBuy = state.settings.jongnoPrice || target.orderPrice;
+        const inputPrice = prompt('[' + (target.vendor || '주문') + ' ' + target.qty + '돈 / 주문단가 ' + fmtInt(target.orderPrice) + '원]\n실제 매입가(원/돈)를 입력하세요:', String(defaultBuy));
+        if (inputPrice === null) return;
+        const buyPrice = parseNum(inputPrice, NaN);
+        if (!isFinite(buyPrice) || buyPrice <= 0) {
+          alert('올바른 매입가(원/돈)를 입력해주세요.');
+          return;
+        }
+        const qty = Number(target.qty) || 0;
+        const orderPrice = Number(target.orderPrice) || 0;
+        const realizedUnit = orderPrice - buyPrice;
+        target.status = '매입완료';
+        target.buyPrice = buyPrice;
+        target.settledAt = new Date().toISOString();
+        target.realizedUnit = realizedUnit;
+        target.realizedTotal = realizedUnit * qty;
+        saveState();
+        renderAll();
+      };
+
+      window.deleteOrder = function(id) {
+        if (!confirm('이 주문 기록을 삭제할까요?')) return;
+        state.orders = state.orders.filter(function(o) { return o.id !== id; });
+        saveState();
+        renderAll();
+      };
+
+      ['jongnoPrice', 'intlDonPrice', 'fxRate', 'diffLookback', 'avgDiff'].forEach(function(id) {
+        document.getElementById(id).addEventListener('change', function() {
+          const s = state.settings;
+          s.jongnoPrice = parseNum(document.getElementById('jongnoPrice').value, s.jongnoPrice);
+          s.intlDonPrice = parseNum(document.getElementById('intlDonPrice').value, s.intlDonPrice);
+          s.fxRate = Math.max(1, parseNum(document.getElementById('fxRate').value, s.fxRate));
+          s.diffLookback = Math.max(1, Math.round(parseNum(document.getElementById('diffLookback').value, s.diffLookback)));
+          s.avgDiff = parseNum(document.getElementById('avgDiff').value, s.avgDiff);
+          saveState();
+          syncInputsFromState();
+          renderAll();
+        });
+      });
+
+      document.getElementById('includeVat').addEventListener('change', function(e) {
+        state.settings.includeVat = e.target.checked;
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('orderForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const orderTimeVal = document.getElementById('orderTime').value || getNowLocalInputValue();
+        const vendor = document.getElementById('vendorName').value.trim();
+        const qty = parseNum(document.getElementById('orderQty').value, 0);
+        const orderPrice = parseNum(document.getElementById('orderPrice').value, 0);
+        const deadlineHours = Math.max(1, parseNum(document.getElementById('deadlineHours').value, 48));
+        const status = document.getElementById('orderStatus').value;
+
+        if (qty <= 0 || orderPrice <= 0) {
+          alert('수량(돈)과 주문 단가(원/돈)를 정확히 입력해주세요.');
+          return;
+        }
+
+        state.orders.push({
+          id: 'ord_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          orderTime: new Date(orderTimeVal).toISOString(),
+          vendor: vendor,
+          qty: qty,
+          orderPrice: orderPrice,
+          deadlineHours: deadlineHours,
+          status: status,
+          buyPrice: status === '매입완료' ? orderPrice : null,
+          settledAt: status === '매입완료' ? new Date().toISOString() : null,
+          realizedUnit: status === '매입완료' ? 0 : null,
+          realizedTotal: status === '매입완료' ? 0 : null
+        });
+
+        saveState();
+        document.getElementById('vendorName').value = '';
+        document.getElementById('orderQty').value = '';
+        document.getElementById('orderPrice').value = '';
+        document.getElementById('orderTime').value = getNowLocalInputValue();
+        renderAll();
+      });
+
+      document.getElementById('btnExport').addEventListener('click', function() {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'gold-orders-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      document.getElementById('btnImportTrigger').addEventListener('click', function() {
+        document.getElementById('importFile').click();
+      });
+
+      document.getElementById('importFile').addEventListener('change', function(e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function() {
+          try {
+            const parsed = JSON.parse(String(reader.result || ''));
+            state = {
+              settings: Object.assign({}, defaultSettings, parsed && parsed.settings ? parsed.settings : {}),
+              orders: parsed && Array.isArray(parsed.orders) ? parsed.orders : []
+            };
+            saveState();
+            syncInputsFromState();
+            renderAll();
+            alert('백업 데이터를 불러왔습니다.');
+          } catch (err) {
+            alert('올바른 JSON 백업 파일이 아닙니다.');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('btnReset').addEventListener('click', function() {
+        if (!confirm('저장된 모든 미결/완료 주문과 기준값을 초기화할까요?')) return;
+        state = cloneDefault();
+        saveState();
+        syncInputsFromState();
+        renderAll();
+      });
+
+      syncInputsFromState();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
